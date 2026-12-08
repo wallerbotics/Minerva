@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Boton, Titulo, Vacio } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import * as Biblioteca from '../lib/library';
+import { unirseASalaDeLibro } from '../lib/chat';
 import { hace, tamano } from '../lib/format';
 import { colors, fonts, radius, shadow } from '../theme';
 
@@ -66,6 +67,9 @@ export default function LibraryScreen({ navigation }) {
               <Text style={s.nombre} numberOfLines={2}>{item.nombre}</Text>
               <Text style={s.meta}>{tamano(item.tamano)} · {item.ultimaLectura ? `leído ${hace(item.ultimaLectura)}` : `agregado ${hace(item.agregado)}`}</Text>
             </View>
+            <Pressable onPress={async () => { try { const cid = await unirseASalaDeLibro(user.uid, item.nombre); navigation.navigate('Sala', { cid }); } catch { setError('No se pudo abrir la sala del libro.'); } }} hitSlop={10} accessibilityLabel={`Sala de ${item.nombre}`} style={s.borrar}>
+              <Ionicons name="chatbubbles-outline" size={20} color={colors.mint} />
+            </Pressable>
             <Pressable onPress={() => borrar(item)} hitSlop={10} accessibilityLabel={`Borrar ${item.nombre}`} style={s.borrar}>
               <Ionicons name="trash-outline" size={20} color={colors.muted} />
             </Pressable>

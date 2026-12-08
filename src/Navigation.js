@@ -1,6 +1,13 @@
 import React from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { ChatProvider } from './context/ChatContext';
+import { navRef } from './lib/navRef';
+import ChatBubble from './components/ChatBubble';
+import ChatsScreen from './screens/ChatsScreen';
+import SalaScreen from './screens/SalaScreen';
+import NuevoChatScreen from './screens/NuevoChatScreen';
+import { useChats } from './context/ChatContext';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,7 +18,6 @@ import RegisterScreen from './screens/RegisterScreen';
 import HomeScreen from './screens/HomeScreen';
 import LibraryScreen from './screens/LibraryScreen';
 import ReaderScreen from './screens/ReaderScreen';
-import ChatScreen from './screens/ChatScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import { colors, fonts } from './theme';
 
@@ -23,10 +29,11 @@ const ICONOS = { Inicio: 'home', Biblioteca: 'library', Club: 'chatbubbles', Per
 const tema = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: colors.violet, background: colors.bg } };
 
 function Principal() {
+  const { totalNoLeidas } = useChats();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
-        headerTitle: route.name === 'Club' ? 'Club de lectura' : 'MINERVA',
+        headerTitle: route.name === 'Club' ? 'Chats' : 'MINERVA',
         headerTitleAlign: 'center',
         headerStyle: { backgroundColor: colors.violetDark },
         headerTintColor: '#fff',
@@ -40,25 +47,35 @@ function Principal() {
     >
       <Tabs.Screen name="Inicio" component={HomeScreen} />
       <Tabs.Screen name="Biblioteca" component={LibraryScreen} />
-      <Tabs.Screen name="Club" component={ChatScreen} />
+      <Tabs.Screen name="Club" component={ChatsScreen} options={{ tabBarLabel: 'Chats', tabBarBadge: totalNoLeidas || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger } }} />
       <Tabs.Screen name="Perfil" component={ProfileScreen} />
     </Tabs.Navigator>
   );
 }
 
+const cabecera = { headerStyle: { backgroundColor: colors.violetDark }, headerTintColor: '#fff', headerTitleStyle: { fontFamily: fonts.bold, fontSize: 16 } };
+
 export default function Navigation() {
   const { user } = useAuth();
+  const [ruta, setRuta] = React.useState('');
   if (user === undefined) {
     return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.violetDark }}><ActivityIndicator color="#fff" size="large" /></View>;
   }
   return (
-    <NavigationContainer theme={tema} documentTitle={{ formatter: (o, r) => (r ? `${r.name} · Minerva` : 'Minerva') }}>
+    <NavigationContainer ref={navRef} theme={tema} onReady={() => setRuta(navRef.getCurrentRoute() ? navRef.getCurrentRoute().name : '')} onStateChange={() => setRuta(navRef.getCurrentRoute() ? navRef.getCurrentRoute().name : '')} documentTitle={{ formatter: (o, r) => (r ? `${r.name === 'Club' ? 'Chats' : r.name} · Minerva` : 'Minerva') }}>
       {user ? (
         <UsersProvider>
-          <Stack.Navigator>
-            <Stack.Screen name="Principal" component={Principal} options={{ headerShown: false }} />
-            <Stack.Screen name="Lector" component={ReaderScreen} options={({ route }) => ({ title: route.params.nombre, headerStyle: { backgroundColor: colors.violetDark }, headerTintColor: '#fff', headerTitleStyle: { fontFamily: fonts.bold, fontSize: 16 } })} />
-          </Stack.Navigator>
+          <ChatProvider>
+            <View style={{ flex: 1 }}>
+              <Stack.Navigator>
+                <Stack.Screen name="Principal" component={Principal} options={{ headerShown: false }} />
+                <Stack.Screen name="Lector" component={ReaderScreen} options={({ route }) => ({ ...cabecera, title: route.params.nombre })} />
+                <Stack.Screen name="Sala" component={SalaScreen} options={cabecera} />
+                <Stack.Screen name="Nuevo" component={NuevoChatScreen} options={({ route }) => ({ ...cabecera, title: route.params && route.params.modo === 'grupo' ? 'Nuevo grupo' : 'Chat privado' })} />
+              </Stack.Navigator>
+              <ChatBubble rutaActual={ruta} />
+            </View>
+          </ChatProvider>
         </UsersProvider>
       ) : (
         <Stack.Navigator screenOptions={{ headerShown: false }}>

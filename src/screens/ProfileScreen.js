@@ -33,6 +33,7 @@ export default function ProfileScreen() {
           </View>
         </Pressable>
         <Text style={{ color: colors.muted, marginTop: 10 }}>{user.email}</Text>
+        {perfil && perfil.leyendo ? <Text style={{ color: colors.violet, marginTop: 6 }}>📖 Leyendo {perfil.leyendo.titulo}</Text> : null}
       </Tarjeta>
       <Tarjeta>
         <Campo etiqueta="Nombre en el club" icono="person-outline" value={nombre} onChangeText={setNombre} onSubmitEditing={guardar} />
