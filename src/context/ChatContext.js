@@ -24,9 +24,10 @@ export function ChatProvider({ children }) {
     setConversaciones(lista);
   }, () => setConversaciones([])), [user.uid]);
 
-  const marcarVista = useCallback((cid) => {
+  // Se guarda el mayor entre la hora local y la del último mensaje, por si el reloj del dispositivo atrasa.
+  const marcarVista = useCallback((cid, ultimoMs = 0) => {
     setVistos((v) => {
-      const n = { ...v, [cid]: Date.now() };
+      const n = { ...v, [cid]: Math.max(Date.now(), ultimoMs, v[cid] || 0) };
       AsyncStorage.setItem(clave, JSON.stringify(n)).catch(() => {});
       return n;
     });
