@@ -1,32 +1,50 @@
 {
   "expo": {
-    "name": "minerva",
+    "name": "Minerva",
     "slug": "minerva",
-    "newArchEnabled": true,
-    "platforms": ["ios", "android", "web"],
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "splash": {
       "image": "./assets/image.png",
       "resizeMode": "contain",
-      "backgroundColor": "#6005b5"
+      "backgroundColor": "#3a0b78"
     },
-    "updates": {
-      "fallbackToCacheTimeout": 0
-    },
-    "assetBundlePatterns": ["**/*"],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#6005b5"
+        "backgroundColor": "#3a0b78"
       }
     },
     "web": {
-      "favicon": "./assets/image.png"
-    }
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/icon.png",
+      "name": "Minerva · la app para lectores",
+      "shortName": "Minerva",
+      "themeColor": "#3a0b78",
+      "backgroundColor": "#3a0b78",
+      "description": "Biblioteca personal de PDFs y club de lectura en tiempo real."
+    },
+    "experiments": {
+      "baseUrl": "/Minerva"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset"
+    ]
   }
 }
