@@ -36,7 +36,7 @@ export default function ChatRoom({ cid, compacto = false, vacio }) {
   }, [cid]);
 
   // Mientras la conversación está abierta, cuenta como leída.
-  useEffect(() => { marcarVista(cid); }, [cid, mensajes, marcarVista]);
+  useEffect(() => { marcarVista(cid, mensajes && mensajes[0] ? mensajes[0].creado.getTime() : 0); }, [cid, mensajes, marcarVista]);
 
   const mandar = async (contenido) => {
     setEnviando(true);
