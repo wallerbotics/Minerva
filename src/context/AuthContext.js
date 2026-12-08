@@ -26,7 +26,15 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     if (!user) { setPerfil(null); return undefined; }
-    return onSnapshot(doc(db, 'users', user.uid), (snap) => setPerfil(snap.exists() ? snap.data() : null), () => setPerfil(null));
+    return onSnapshot(doc(db, 'users', user.uid), (snap) => {
+      if (snap.exists()) { setPerfil(snap.data()); return; }
+      // Cuentas creadas antes de Minerva 2.0 no tienen perfil público: se crea al entrar.
+      setPerfil(null);
+      if (!snap.metadata.hasPendingWrites) {
+        const nombre = (user.displayName || (user.email || 'Lector').split('@')[0]).slice(0, 60);
+        setDoc(doc(db, 'users', user.uid), { nombre, avatar: null, creado: serverTimestamp() }).catch(() => {});
+      }
+    }, () => setPerfil(null));
   }, [user]);
 
   const login = (email, password) => signInWithEmailAndPassword(auth, email.trim(), password);
