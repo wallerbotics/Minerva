@@ -5,13 +5,13 @@ import * as Biblioteca from '../lib/library';
 import { colors } from '../theme';
 
 export default function ReaderScreen({ route }) {
-  const { user } = useAuth();
+  const { user, actualizarPerfil } = useAuth();
   const [url, setUrl] = useState(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let creada;
-    Biblioteca.abrir(route.params.id, user.uid).then((l) => { creada = l.uri; setUrl(l.uri); }).catch((e) => setError(e.message));
+    Biblioteca.abrir(route.params.id, user.uid).then((l) => { actualizarPerfil({ leyendo: { titulo: l.nombre } }).catch(() => {}); return l; }).then((l) => { creada = l.uri; setUrl(l.uri); }).catch((e) => setError(e.message));
     return () => { if (creada) URL.revokeObjectURL(creada); };
   }, [route.params.id, user.uid]);
 

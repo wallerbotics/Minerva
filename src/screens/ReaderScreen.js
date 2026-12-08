@@ -8,11 +8,11 @@ import * as Biblioteca from '../lib/library';
 import { colors } from '../theme';
 
 export default function ReaderScreen({ route }) {
-  const { user } = useAuth();
+  const { user, actualizarPerfil } = useAuth();
   const [libro, setLibro] = useState(null);
   const [error, setError] = useState('');
 
-  useEffect(() => { Biblioteca.abrir(route.params.id, user.uid).then(setLibro).catch((e) => setError(e.message)); }, [route.params.id, user.uid]);
+  useEffect(() => { Biblioteca.abrir(route.params.id, user.uid).then((l) => { actualizarPerfil({ leyendo: { titulo: l.nombre } }).catch(() => {}); return l; }).then(setLibro).catch((e) => setError(e.message)); }, [route.params.id, user.uid]);
 
   if (error) return <Vacio icono="alert-circle-outline" titulo="No se pudo abrir" texto={error} />;
   if (!libro) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={colors.violet} size="large" /></View>;

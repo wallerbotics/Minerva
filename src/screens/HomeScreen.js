@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
-import { db } from '../lib/firebase';
 import { useAuth } from '../context/AuthContext';
+import { useChats } from '../context/ChatContext';
+import { useUsuarios } from '../context/UsersContext';
+import { presentar } from '../lib/chat';
 import { Boton, Tarjeta } from '../components/ui';
 import * as Biblioteca from '../lib/library';
 import { hace } from '../lib/format';
@@ -20,14 +21,13 @@ const FRASES = [
 export default function HomeScreen({ navigation }) {
   const { user } = useAuth();
   const [libros, setLibros] = useState([]);
-  const [ultimo, setUltimo] = useState(null);
   const frase = FRASES[new Date().getDate() % FRASES.length];
   const nombre = (user.displayName || 'lector').split(' ')[0];
 
   useFocusEffect(useCallback(() => { Biblioteca.listar(user.uid).then(setLibros).catch(() => {}); }, [user.uid]));
-  useEffect(() => onSnapshot(query(collection(db, 'chats'), orderBy('creado', 'desc'), limit(1)), (snap) => {
-    const d = snap.docs[0]; setUltimo(d ? d.data() : null);
-  }, () => {}), []);
+  const { conversaciones, totalNoLeidas } = useChats();
+  const usuarios = useUsuarios();
+  const reciente = (conversaciones || []).find((c) => c.ultimo);
 
   const leyendo = libros.find((l) => l.ultimaLectura);
 
@@ -63,13 +63,11 @@ export default function HomeScreen({ navigation }) {
         </Tarjeta>
 
         <Tarjeta style={s.card}>
-          <View style={s.cardHead}><Ionicons name="chatbubbles-outline" size={20} color={colors.mint} /><Text style={s.cardTitulo}>Club de lectura</Text></View>
-          {ultimo ? (
-            <>
-              <Text style={s.meta}><Text style={{ fontFamily: fonts.bold, color: colors.ink }}>{ultimo.nombre}: </Text>{ultimo.imagen ? '📷 Imagen' : ultimo.texto}</Text>
-            </>
-          ) : <Text style={s.meta}>Sé el primero en escribir.</Text>}
-          <Boton titulo="Entrar al club" variante="menta" icono="arrow-forward" onPress={() => navigation.navigate('Club')} style={{ marginTop: 14, alignSelf: 'flex-start' }} />
+          <View style={s.cardHead}><Ionicons name="chatbubbles-outline" size={20} color={colors.mint} /><Text style={s.cardTitulo}>Chats{totalNoLeidas ? ` · ${totalNoLeidas} sin leer` : ''}</Text></View>
+          {reciente ? (
+            <Text style={s.meta} numberOfLines={2}><Text style={{ fontFamily: fonts.bold, color: colors.ink }}>{presentar(reciente, user.uid, usuarios).titulo} · </Text>{reciente.ultimo.nombre}: {reciente.ultimo.texto}</Text>
+          ) : <Text style={s.meta}>Escribí en el Club general o abrí un chat privado.</Text>}
+          <Boton titulo="Ir a los chats" variante="menta" icono="arrow-forward" onPress={() => navigation.navigate('Club')} style={{ marginTop: 14, alignSelf: 'flex-start' }} />
         </Tarjeta>
       </View>
 
