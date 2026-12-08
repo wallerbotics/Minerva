@@ -1,13 +1,6 @@
 node_modules/
 .expo/
-npm-debug.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-*.orig.*
+dist/
 web-build/
-
-# macOS
+*.log
 .DS_Store

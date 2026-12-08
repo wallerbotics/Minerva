@@ -1,43 +1,28 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
-import MainNavigator from './navigations';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AuthProvider } from './src/context/AuthContext';
+import Navigation from './src/Navigation';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function App() {
-  const [appIsReady, setAppIsReady] = useState(false);
-
   const [fontsLoaded] = useFonts({
     'Panton-LightCaps': require('./assets/fonts/Panton-LightCaps.otf'),
-    'OpenSans-Bold': require('./assets/fonts/OpenSans-Bold.ttf')
+    'OpenSans-Bold': require('./assets/fonts/OpenSans-Bold.ttf'),
   });
 
-  useEffect(() => {
-    async function prepare() {
-      try {
-        await SplashScreen.preventAutoHideAsync();
-      } catch (e) {
-        console.warn(e);
-      } finally {
-        setAppIsReady(true);
-      }
-    }
-    prepare();
-  }, []);
-
-  const onLayoutRootView = useCallback(async () => {
-    if (appIsReady && fontsLoaded) {
-      await SplashScreen.hideAsync();
-    }
-  }, [appIsReady, fontsLoaded]);
-
-  if (!appIsReady || !fontsLoaded) {
-    return null;
-  }
+  useEffect(() => { if (fontsLoaded) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded]);
+  if (!fontsLoaded) return null;
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
-      <MainNavigator />
-    </View>
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      <AuthProvider>
+        <Navigation />
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
